@@ -66,9 +66,9 @@ export function updateFlightHud(dom, state) {
   const rv = state.rival;
   if (rv && rv.hailActive) {
     dom.hailCard.classList.remove('hidden');
-    dom.hailTitle.textContent = `CAPT. VEX (VESPID) · RACE ${rv.playerWins}–${rv.rivalWins}`;
+    dom.hailTitle.textContent = `CAPT. VEX (VESPID) HAILS · RACE ${rv.playerWins}/10 vs ${rv.rivalWins}/10`;
     dom.hailSub.textContent = `"Trade ${rv.hailRequestRelic} for +${rv.hailOfferFuel} t fuel (HOME SAFE), or we claim ${rv.hailTargetName} first."`;
-    dom.hailTradeBtn.textContent = `[T] TRADE +${rv.hailOfferFuel} t`;
+    dom.hailTradeBtn.textContent = `[T] TRADE +${rv.hailOfferFuel} t FUEL`;
   } else {
     dom.hailCard.classList.add('hidden');
   }
@@ -77,31 +77,34 @@ export function updateFlightHud(dom, state) {
   if (dom.crewRail) {
     renderBridgeCrewRail(dom.crewRail, state.crew);
   }
+  if (dom.scopeRibbon) {
+    dom.scopeRibbon.textContent = `${state.atlas.systems.length} SYSTEMS · ${state.atlas.totalWorlds} WORLDS · ${state.atlas.totalBodies} WORLDS+MOONS · ${state.codexCatalog.length} RELICS · 120 FEATS · ${state.deepEvents.length} EVENTS · ${state.siteKinds.length} SITE KINDS · ${state.refits.length} REFITS · 14 CREW · 12 WONDERS`;
+  }
 
   // Bottom Console Col 1: Course & Delta-V Mass Tradeoff
   const rp = state.routePlan;
   if (rp) {
-    dom.courseTitle.textContent = `COURSE & Δv · ${rp.targetName} (×${sys.ring})`;
-    dom.courseLine.innerHTML = `<span class="g">SLINGSHOT:</span> <b>${rp.slingFuel} t · ${rp.slingDays} d</b> (+${rp.freeDv} m/s) &nbsp;|&nbsp; <span class="r">UMBRA:</span> <b>${rp.directFuel} t · ${rp.directDays} d</b>`;
+    dom.courseTitle.textContent = `COURSE & Δv MASS · ${rp.targetName} (×${sys.ring})`;
+    dom.courseLine.innerHTML = `<span class="g">SLINGSHOT:</span> <b>${rp.slingFuel} t · ${rp.slingDays} d</b> (+${rp.freeDv} m/s FREE) &nbsp;|&nbsp; <span class="r">UMBRA:</span> <b>${rp.directFuel} t · ${rp.directDays} d</b>`;
   } else {
-    dom.courseTitle.textContent = `COURSE & Δv · ${sys.name}`;
+    dom.courseTitle.textContent = `COURSE & Δv MASS · ${sys.name}`;
     dom.courseLine.innerHTML = `<span class="g">WASD</span> Sail &amp; Burn · <span class="c">[Space]</span> Scan · <b>[E]</b> Rover · <b>[M]</b> Atlas · <b>[H]</b> Home`;
   }
   dom.crewLine.innerHTML = `Δv <b>${dvNow} m/s</b> · ${dropPreview ? `<span class="g">[X] Drop Amber (-${dropPreview.item.mass} t): +${dropDv} m/s · HOME ${dropPreview.afterHomeCost} t SAFE</span>` : 'Hold light & home-safe'}`;
 
-  // Bottom Console Col 2: Survey Scan Telemetry
+  // Bottom Console Col 2: Radar Scan Answer
   const sel = state.bodies.find((b) => b.id === state.selectedBodyId) || state.bodies[0];
   const flareEval = evaluateFlareEffect(state.flare, state.sunX, state.sunY, state.ship.x, state.ship.y, state.refitBonuses.flareShield);
   if (sel) {
-    dom.scanTitle.textContent = `SURVEY SCAN · ${sel.name} (${sel.subtitle})`;
+    dom.scanTitle.textContent = `RADAR SCAN ANSWER · ${sel.name} (${sel.subtitle})`;
     const yieldVal = Math.round((sel.relicValue || 360) * state.crewBonuses.drillMult);
-    const eclipseTxt = sel.eclipseEta ? `Eclipse ${sel.eclipseEta} s` : 'Clear orbit';
-    dom.scanBody.innerHTML = `<span class="c">${sel.anomaly}</span> · <b>+${yieldVal} (×2)</b> · <b>+${sel.relicMass} t</b><br>Rover deploy <b>[E]</b> ready · <span class="r">${eclipseTxt}</span> · ${flareEval.status}`;
+    const eclipseTxt = sel.eclipseEta ? `Eclipse sweep ${sel.eclipseEta} s` : 'No eclipse threat';
+    dom.scanBody.innerHTML = `<span class="c">${sel.anomaly}</span> · Yield <b>+${yieldVal} (NEW ×2)</b> · Mass <b>+${sel.relicMass} t</b><br>Rover deploy <b>[E]</b> ready · <span class="r">${eclipseTxt}</span> · ${flareEval.status}`;
   }
 
   // Bottom Console Col 3: Ship Log
   const unbanked = state.cargo.reduce((acc, c) => acc + c.value, 0);
-  dom.logTitle.textContent = `SHIP LOG · ${state.codexDiscovered.size}/${state.codexCatalog.length} RELICS`;
+  dom.logTitle.textContent = `SHIP LOG · ${state.codexDiscovered.size}/${state.codexCatalog.length} FINDS · ${state.atlas.systems.length} SYSTEMS · ${state.atlas.totalWorlds} WORLDS`;
   dom.logRow1.innerHTML = `<span>1. Solar Coral (R3) · 2. Amber Core (Khor)</span><b>+${420 + 380}</b>`;
   const r3 = state.discoveriesLog.find((d) => d.unlockText) || state.discoveriesLog[0];
   if (r3) {

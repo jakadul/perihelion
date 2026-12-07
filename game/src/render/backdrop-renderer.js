@@ -118,7 +118,7 @@ export function renderSpaceBackdrop(g, width, height, state) {
     g.shadowBlur = 8;
     g.fillStyle = '#FFBE86';
     g.font = '900 12.5px Inter, system-ui, sans-serif';
-    g.fillText('CORONAL FLARE · +40% SAIL', 18, 92);
+    g.fillText('CORONAL FLARE · +40% SAIL SURGE', 16, 118);
     g.restore();
   }
 
@@ -137,7 +137,7 @@ export function renderSpaceBackdrop(g, width, height, state) {
   g.shadowBlur = 8;
   g.fillStyle = '#FFE49E';
   g.font = '900 12.5px Inter, system-ui, sans-serif';
-  g.fillText('THE LIGHT LINE · PAST R4', 298, 86);
+  g.fillText('THE LIGHT LINE · PAST R4', 322, 112);
   g.restore();
 }
 
