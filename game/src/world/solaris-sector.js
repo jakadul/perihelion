@@ -71,7 +71,7 @@ export function createSolarisReachBodies(ring = 4) {
       subtitle: 'ICE MOON',
       biome: 'ice',
       x: 1055,
-      y: 525,
+      y: 502,
       radius: 40,
       ring,
       scanned: true,

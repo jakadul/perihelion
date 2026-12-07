@@ -23,9 +23,9 @@ export function stepSurvivalSystems(state, flareEval, dt) {
 }
 
 export function computeDeltaVReserve(fuelTons, cargoTons, massReduction = 0) {
-  const dryMass = 9.0 + cargoTons * (1 - massReduction);
+  const dryMass = 7.4 + cargoTons * (1 - massReduction);
   const wetMass = dryMass + Math.max(0, fuelTons);
-  const isp = 520;
+  const isp = 720;
   return Math.round(isp * Math.log(wetMass / Math.max(1, dryMass)));
 }
 

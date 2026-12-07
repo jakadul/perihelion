@@ -11,7 +11,7 @@
 - **Gravity-Assist Slingshots:** Curve around ringed gas giants and outer singularities for free delta-v (`SWING` bonus) instead of burning directly through dark umbra shadows.
 - **Cargo Mass vs. Return-Line Tension:** Every relic hauled aboard adds ship mass and raises your Return-to-Home burn cost. When `FUEL < HOME`, either slingshot home, barter a relic with Rival Cutter *Vespid*, or jettison your heaviest specimen to save the expedition.
 - **Playable Surface Rover Mode:** Land on scanned moons and drive a 6-wheel solar rover across alien terrain to laser-drill Iridium seams before the advancing Eclipse Shadow Wall cuts solar recharge to zero.
-- **28-System Solar Atlas & Refit Hangar:** Chart 28 systems and 112 worlds across 6 concentric luminosity bands (`1x` to `6x`), complete Guild commissions, manage 3 specialist crew roles, and install 14 ship refits across a 40-day voyage clock.
+- **28-System Solar Atlas & Refit Hangar:** Chart 28 systems and 128 worlds (212 worlds & moons) across 6 concentric luminosity bands (`1x` to `6x`), complete Guild commissions, manage 14 specialist crew profiles across 3 live bridge watch roles, unlock 96 relics and 120 feats across 84 deep-space events, and install 20 ship refits across a 40-day voyage clock.
 
 ## Controls
 - **Flight:** `W A S D` / Arrow keys to sail & burn, `Space` radial scan pulse, `E` deploy surface rover on scanned world, `X` jettison heaviest cargo, `T` / `R` answer Rival Cutter *Vespid* hails, `M` toggle 28-System Solar Atlas, `H` plot home burn.

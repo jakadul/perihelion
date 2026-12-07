@@ -1,5 +1,5 @@
 /**
- * 16 Purchasable Ship Refit specifications across sails, capacitors, drills, and mass rigs.
+ * 20 Purchasable Ship Refit specifications across sails, capacitors, drills, and mass rigs.
  */
 
 export const REFIT_CATALOG = [
@@ -19,4 +19,8 @@ export const REFIT_CATALOG = [
   { id: 'gravity-vane', name: 'Gravity Vane Fins', cost: 2600, desc: '+20% black-hole Δv', slingBonus: 0.2, installed: false },
   { id: 'o2-recycler', name: 'Algae O2 Recycler', cost: 1850, desc: '+15 days expedition air', o2Bonus: 15, installed: false },
   { id: 'beacon-key', name: 'Aphelion Key Relay', cost: 2900, desc: 'Unlocks all Ring-6 gates', unlockAllR6: true, installed: false },
+  { id: 'corona-vane', name: 'Corona Surf Rudder', cost: 2050, desc: '+50% flare rim surge', sailBonus: 0.18, installed: false },
+  { id: 'strata-beam', name: 'Deep Strata Sonar', cost: 1700, desc: 'Reveals double seams', drillBonus: 0.22, installed: false },
+  { id: 'ballast-clamp', name: 'Magnetic Pod Clamp', cost: 1900, desc: '-12% relic dry mass', massReduction: 0.12, installed: false },
+  { id: 'cryo-insulator', name: 'Cryo Gale Hulling', cost: 2150, desc: 'Halves surface storm drain', roverCapBonus: 12, installed: false },
 ];

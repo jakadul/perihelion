@@ -78,7 +78,7 @@ export function renderRoutesAndPulses(g, state) {
     g.font = '900 14px Inter, system-ui, sans-serif';
     const pw = g.measureText(pillTxt).width + 26;
     const pillX = Math.max(320, Math.min(720, (c.cp1x + c.cp2x) * 0.5 - pw * 0.48));
-    const pillY = Math.min(640, Math.max(c.cp1y, c.cp2y) - 38);
+    const pillY = Math.min(584, Math.max(c.cp1y, c.cp2y) - 44);
     state.routePlan.pillRect = { x: pillX, y: pillY, w: pw, h: 34 };
 
     g.fillStyle = '#091924';

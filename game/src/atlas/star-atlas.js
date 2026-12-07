@@ -33,7 +33,8 @@ export function generateStarAtlas(seed = 1) {
         multiplier: ring,
         x,
         y,
-        worldsCount: 4,
+        worldsCount: ring >= 4 ? 5 : 4,
+        moonsCount: 3,
         isHome: id === 0,
         isSingularity: ring === 6 && k === 0,
         charted: id < 11,
@@ -65,6 +66,7 @@ export function generateStarAtlas(seed = 1) {
     systems,
     lanes,
     totalWorlds: systems.reduce((sum, s) => sum + s.worldsCount, 0),
+    totalBodies: systems.reduce((sum, s) => sum + s.worldsCount + (s.moonsCount || 0), 0),
   };
 }
 

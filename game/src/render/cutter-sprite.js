@@ -86,34 +86,31 @@ export function drawSolarCutter(g, ship, cargoCount = 5) {
     g.stroke();
   });
 
-  // Detailed multi-segment ivory-brass hull & engine bell
+  // Sleek needle-sharp ivory-brass hull & engine bell
   g.fillStyle = '#334155';
-  g.fillRect(-26, -7, 10, 14);
-  g.fillStyle = '#F8F1E1';
-  g.strokeStyle = '#92400E';
+  g.fillRect(-25, -5.5, 9, 11);
+  g.fillStyle = '#FAF5E8';
+  g.strokeStyle = '#FFF8DC';
   g.lineWidth = 1.6;
   g.beginPath();
   g.moveTo(40, 0);
-  g.lineTo(14, -10);
-  g.lineTo(-18, -12);
+  g.lineTo(14, -8.5);
+  g.lineTo(-19, -10.5);
   g.lineTo(-24, 0);
-  g.lineTo(-18, 12);
-  g.lineTo(14, 10);
+  g.lineTo(-19, 10.5);
+  g.lineTo(14, 8.5);
   g.closePath();
   g.fill();
   g.stroke();
 
-  // Mounted glowing relic cargo pods along ship dorsal spine (reflects live cargo count!)
+  // Sleek embedded glowing relic cargo pods along ship spine (matches live cargo count)
   const pods = Math.min(5, Math.max(0, cargoCount));
   for (let i = 0; i < pods; i++) {
-    const px = -14 + i * 6.5;
+    const px = -14 + i * 5.6;
     g.fillStyle = i % 2 === 0 ? '#F4B942' : '#4DE2D1';
-    g.strokeStyle = '#0F172A';
-    g.lineWidth = 1;
     g.beginPath();
-    g.roundRect(px, -4.5, 5, 9, 2);
+    g.roundRect(px, -2.6, 3.8, 5.2, 1.5);
     g.fill();
-    g.stroke();
   }
 
   // Luminous cyan astrolabe bridge canopy

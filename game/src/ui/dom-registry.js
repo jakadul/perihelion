@@ -30,6 +30,8 @@ export function queryGameDom() {
     hailSub: byId('hail-sub'),
     hailTradeBtn: byId('hail-trade-btn'),
     hailRefuseBtn: byId('hail-refuse-btn'),
+    crewRail: byId('crew-rail'),
+    scopeRibbon: byId('scope-ribbon'),
     courseTitle: byId('course-title'),
     courseLine: byId('course-line'),
     crewLine: byId('crew-line'),

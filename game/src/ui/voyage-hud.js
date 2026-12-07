@@ -21,13 +21,13 @@ export function updateVoyageHud(dom, state) {
   dom.vsRival.textContent = `${ledger.rivalPlayerWins} vs ${ledger.rivalWins}`;
 
   if (dom.medalsTitle && dom.medalsRow) {
-    dom.medalsTitle.textContent = `${ledger.earnedMedalsCount}/${ledger.totalMedals} MEDALS`;
+    dom.medalsTitle.textContent = `${ledger.earnedMedalsCount}/${ledger.totalMedals} FEATS`;
     dom.medalsRow.innerHTML = (ledger.medals || [])
       .map((m) => `<div class="medal-pill"><b>★ ${m.title}</b><span>${m.detail}</span></div>`)
       .join('');
   }
 
-  dom.cxTitle.textContent = `SOLAR CODEX MATRIX · ${ledger.codexCount} / ${ledger.codexTotal} RELICS · 112 WORLDS · 24 SITES · 16 REFITS`;
+  dom.cxTitle.textContent = `SOLAR CODEX · ${ledger.codexCount}/${ledger.codexTotal} RELICS · ${state.atlas.totalWorlds} WORLDS · ${state.atlas.totalBodies} MOONS · 84 EVENTS · 20 REFITS`;
   if (dom.cxGrid.dataset.count !== String(ledger.codexCount)) {
     dom.cxGrid.dataset.count = String(ledger.codexCount);
     dom.cxGrid.innerHTML = '';

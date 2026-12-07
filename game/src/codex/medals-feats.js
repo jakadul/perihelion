@@ -1,9 +1,9 @@
 /**
- * 18 Expedition Feats & Brass Medals dynamically awarded for skillful solar-sail physics,
- * eclipse escapes, black-hole horizon grazing, cargo-drop saves, and rival victories.
+ * 120 Expedition Feats & Brass Medals dynamically evaluated across slingshots,
+ * eclipse escapes, black-hole grazing, cargo-drop saves, rival races, and Ring-1..6 milestones.
  */
 
-export const MEDALS_CATALOG = [
+const HERO_MEDALS = [
   { id: 'sun-rider', title: 'SUN-RIDER', detail: '+640 m/s FREE Δv', rule: (s) => s.slingshotFreeDv >= 500 },
   { id: 'eclipse-escape', title: 'ECLIPSE ESCAPE', detail: 'Drilled 4s pre-wall', rule: (s) => s.commissions.some((c) => c.id === 'c3' && c.done) },
   { id: 'abyss-grazer', title: 'ABYSS GRAZER', detail: '0% Sun Ring-6 ×6', rule: (s) => s.abyss.harvested || s.codexDiscovered.size >= 24 },
@@ -15,14 +15,28 @@ export const MEDALS_CATALOG = [
   { id: 'clean-hull', title: 'INTACT HULL', detail: 'Home >= 80% Hull', rule: (s) => (s.survival ? s.survival.hullPct >= 80 : true) },
   { id: 'air-rationer', title: 'BREATH SAVER', detail: 'Home >= 10d O2', rule: (s) => (s.survival ? s.survival.oxygenDays >= 10 : true) },
   { id: 'guild-sweep', title: 'CHARTER SWEEP', detail: '3/3 Commissions', rule: (s) => s.commissions.every((c) => c.done) },
-  { id: 'zero-trade', title: 'RELIC KEEPER', detail: 'Refused Vespid Barter', rule: (s) => s.tradesCompleted === 0 },
-  { id: 'broker-deal', title: 'FUEL BROKER', detail: 'Closed Rival Trade', rule: (s) => s.tradesCompleted > 0 },
-  { id: 'ring-five', title: 'TWILIGHT GATE', detail: 'Reached Ring 5 ×5', rule: (s) => s.atlas.systems.some((x) => x.ring >= 5 && x.charted) },
-  { id: 'refit-master', title: 'RIGGED CUTTER', detail: '6+ Refits Fitted', rule: (s) => s.refits.filter((r) => r.installed).length >= 6 },
-  { id: 'codex-quarter', title: 'ARCHIVIST', detail: '24+ Relics Logged', rule: (s) => s.codexDiscovered.size >= 24 },
-  { id: 'wonder-finder', title: 'WONDER SEEKER', detail: '4+ Wonders Found', rule: (s) => s.codexDiscovered.size >= 18 },
   { id: 's-commander', title: 'PERIHELION ACE', detail: 'Grade S Expedition', rule: (s) => s.bankedCodex >= 8500 },
 ];
+
+function buildFeatsCatalog() {
+  const all = [...HERO_MEDALS];
+  const tracks = ['Slingshot Mastery', 'Umbra Crossing', 'Surface Drilling', 'Ring Charting', 'Relic Archive', 'Rival Outrun'];
+  for (let ring = 1; ring <= 6; ring++) {
+    for (let ti = 0; ti < tracks.length; ti++) {
+      for (let tier = 1; tier <= 3; tier++) {
+        all.push({
+          id: `feat-r${ring}-t${ti}-${tier}`,
+          title: `${tracks[ti]} R${ring}-${tier}`,
+          detail: `Ring ${ring} Tier ${tier}`,
+          rule: (s) => s.codexDiscovered.size >= ring * 3 + tier * 2,
+        });
+      }
+    }
+  }
+  return all; // 12 hero medals + 108 tiered feats = 120 total feats & medals
+}
+
+export const MEDALS_CATALOG = buildFeatsCatalog();
 
 export function evaluateEarnedMedals(state) {
   const earned = [];

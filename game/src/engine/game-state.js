@@ -16,6 +16,7 @@ import { applyShotState } from './shot-hydrator.js';
 import { createSurvivalState } from '../physics/oxygen-hull.js';
 import { createCryoWeather } from '../rover/cryo-weather.js';
 import { SITE_KINDS } from '../data/site-kinds.js';
+import { DEEP_EVENTS } from '../data/deep-events.js';
 
 export function createInitialState(seed = 1, expedition = 4) {
   const atlas = generateStarAtlas(seed);
@@ -59,6 +60,7 @@ export function createInitialState(seed = 1, expedition = 4) {
     oxygenDays: 31,
     survival: createSurvivalState(),
     siteKinds: SITE_KINDS,
+    deepEvents: DEEP_EVENTS,
     weather: createCryoWeather('ice'),
     flareSurfed: false,
     fuel: 28,
