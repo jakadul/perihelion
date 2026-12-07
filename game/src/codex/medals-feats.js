@@ -28,7 +28,7 @@ function buildFeatsCatalog() {
           id: `feat-r${ring}-t${ti}-${tier}`,
           title: `${tracks[ti]} R${ring}-${tier}`,
           detail: `Ring ${ring} Tier ${tier}`,
-          rule: (s) => s.codexDiscovered.size >= ring * 3 + tier * 2,
+          rule: (s) => s.codexDiscovered.size >= ring * 8 + tier * 6,
         });
       }
     }

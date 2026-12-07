@@ -34,14 +34,41 @@ export function renderSpaceBackdrop(g, width, height, state) {
   g.fillRect(0, 0, width, height);
   g.restore();
 
-  // Delicate golden photonic sunlight rays
+  // Luminous golden solar prominence rim on far-left star limb
   g.save();
+  const limb = g.createRadialGradient(sunX, sunY, 18, sunX, sunY, 175);
+  limb.addColorStop(0, 'rgba(255, 252, 232, 0.96)');
+  limb.addColorStop(0.35, 'rgba(255, 198, 92, 0.55)');
+  limb.addColorStop(0.75, 'rgba(235, 120, 48, 0.16)');
+  limb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  g.fillStyle = limb;
+  g.beginPath();
+  g.arc(sunX, sunY, 175, 0, Math.PI * 2);
+  g.fill();
+
+  // Delicate golden photonic sunlight rays & solar-wind stream streaks
   for (let i = -5; i <= 5; i++) {
     g.beginPath();
     g.moveTo(sunX + 35, sunY);
     g.lineTo(width, sunY + i * 112);
-    g.strokeStyle = 'rgba(255, 224, 148, 0.048)';
+    g.strokeStyle = 'rgba(255, 224, 148, 0.052)';
     g.lineWidth = 28;
+    g.stroke();
+  }
+  // Fine photonic wind threads sweeping past the ship's solar sails
+  for (let i = 0; i < 14; i++) {
+    const wy = 115 + i * 38 + Math.sin(i * 2.1) * 14;
+    const wx = 45 + (i * 97) % 390;
+    const len = 58 + (i % 4) * 26;
+    const sg = g.createLinearGradient(wx, wy, wx + len, wy + (wy - sunY) * 0.06);
+    sg.addColorStop(0, 'rgba(255, 235, 175, 0)');
+    sg.addColorStop(0.5, 'rgba(255, 230, 155, 0.22)');
+    sg.addColorStop(1, 'rgba(255, 235, 175, 0)');
+    g.strokeStyle = sg;
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(wx, wy);
+    g.lineTo(wx + len, wy + (wy - sunY) * 0.06);
     g.stroke();
   }
   g.restore();
@@ -87,9 +114,11 @@ export function renderSpaceBackdrop(g, width, height, state) {
     g.stroke();
     g.setLineDash([]);
 
+    g.shadowColor = 'rgba(2, 5, 14, 0.95)';
+    g.shadowBlur = 8;
     g.fillStyle = '#FFBE86';
-    g.font = '900 12px Inter, system-ui, sans-serif';
-    g.fillText('CORONAL FLARE · +40% SAIL SURGE', 16, 136);
+    g.font = '900 12.5px Inter, system-ui, sans-serif';
+    g.fillText('CORONAL FLARE · +40% SAIL', 18, 92);
     g.restore();
   }
 
@@ -98,17 +127,18 @@ export function renderSpaceBackdrop(g, width, height, state) {
   [575, 860, 1130].forEach((R, idx) => {
     g.beginPath();
     g.arc(sunX, sunY, R, -0.78, 0.78);
-    g.strokeStyle = idx === 0 ? 'rgba(244,185,66,0.75)' : 'rgba(130,170,255,0.16)';
+    g.strokeStyle = idx === 0 ? 'rgba(244,185,66,0.78)' : 'rgba(130,170,255,0.16)';
     g.lineWidth = idx === 0 ? 2.5 : 1.1;
     if (idx === 0) g.setLineDash([10, 7]);
     else g.setLineDash([]);
     g.stroke();
   });
-  g.restore();
-
+  g.shadowColor = 'rgba(2, 5, 14, 0.95)';
+  g.shadowBlur = 8;
   g.fillStyle = '#FFE49E';
   g.font = '900 12.5px Inter, system-ui, sans-serif';
-  g.fillText('THE LIGHT LINE · PAST R4', 330, 118);
+  g.fillText('THE LIGHT LINE · PAST R4', 298, 86);
+  g.restore();
 }
 
 export function generateStarfield(seed = 42, count = 380, width = 1280, height = 655, offsetY = 48) {

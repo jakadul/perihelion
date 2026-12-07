@@ -72,16 +72,20 @@ export function renderStarAtlas(g, width, height, state) {
   g.stroke();
 
   routePts.forEach((p, idx) => {
+    g.save();
     g.fillStyle = p.col;
     g.beginPath();
     g.arc(p.x, p.y, idx === 4 ? 11 : 8, 0, Math.PI * 2);
     g.fill();
+    g.shadowColor = 'rgba(4, 7, 18, 0.96)';
+    g.shadowBlur = 8;
     g.font = '900 15px Inter, system-ui, sans-serif';
     g.fillText(p.label, p.x + p.ox, p.y + p.oy);
+    g.restore();
   });
 
   const installedCount = state.refits.filter((r) => r.installed).length;
   g.fillStyle = '#FFE49E';
-  g.font = '900 17px Inter, system-ui, sans-serif';
-  g.fillText(`${installedCount}/${state.refits.length} SHIP REFITS · 12 CREW · 12 WONDERS`, 22, 766);
+  g.font = '900 16.5px Inter, system-ui, sans-serif';
+  g.fillText(`${installedCount}/${state.refits.length} SHIP REFITS · 14 CREW · 12 WONDERS`, 22, 766);
 }

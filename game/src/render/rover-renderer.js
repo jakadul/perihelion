@@ -167,90 +167,195 @@ export function renderRoverScene(g, width, height, rover, eclipseWall, weather =
   g.font = '800 19px Inter, system-ui, sans-serif';
   g.fillText('Solar charge → 0', Math.min(1040, wx + 22), 254);
 
-  // Landed Golden Solar Cutter Safe Zone
-  const ly = terrainHeightAt(rover.landerX, rover.seed) - 36;
+  // Landed Golden Solar Cutter Safe Zone (detailed shaded hull, folded ribbed foil wings, hydraulic legs)
+  const groundLanderY = terrainHeightAt(rover.landerX, rover.seed);
+  const ly = groundLanderY - 40;
   g.save();
+  // Ground cast shadow under lander
+  g.fillStyle = 'rgba(4, 12, 24, 0.55)';
+  g.beginPath();
+  g.ellipse(rover.landerX, groundLanderY + 8, 58, 10, 0, 0, Math.PI * 2);
+  g.fill();
+
   g.translate(rover.landerX, ly);
-  g.strokeStyle = '#F4B942';
-  g.lineWidth = 4;
+  // Warm landing beacon halo
+  const beacon = g.createRadialGradient(0, -64, 2, 0, -64, 34);
+  beacon.addColorStop(0, 'rgba(77, 226, 209, 0.85)');
+  beacon.addColorStop(1, 'rgba(77, 226, 209, 0)');
+  g.fillStyle = beacon;
   g.beginPath();
-  g.moveTo(-26, 20);
-  g.lineTo(-42, 46);
-  g.moveTo(26, 20);
-  g.lineTo(42, 46);
+  g.arc(0, -64, 34, 0, Math.PI * 2);
+  g.fill();
+
+  // Articulated hydraulic landing struts + footpads
+  g.strokeStyle = '#94A3B8';
+  g.lineWidth = 5;
+  g.beginPath();
+  g.moveTo(-22, 16);
+  g.lineTo(-44, 46);
+  g.moveTo(22, 16);
+  g.lineTo(44, 46);
+  g.moveTo(0, 18);
+  g.lineTo(0, 44);
   g.stroke();
-  g.fillStyle = '#F8F1E1';
+  g.strokeStyle = '#F4B942';
+  g.lineWidth = 2.2;
   g.beginPath();
-  g.moveTo(0, -56);
-  g.lineTo(30, 20);
-  g.lineTo(-30, 20);
+  g.moveTo(-16, 22);
+  g.lineTo(-34, 36);
+  g.moveTo(16, 22);
+  g.lineTo(34, 36);
+  g.stroke();
+  // Footpads
+  g.fillStyle = '#CBD5E1';
+  [-44, 0, 44].forEach((fx) => {
+    g.fillRect(fx - 10, 43, 20, 5);
+  });
+
+  // Folded ribbed golden-foil photonic sails (sunlit left, shaded right)
+  const leftSail = g.createLinearGradient(-84, -74, -18, 8);
+  leftSail.addColorStop(0, '#FFF8D6');
+  leftSail.addColorStop(0.5, '#F4B942');
+  leftSail.addColorStop(1, '#B45309');
+  g.fillStyle = leftSail;
+  g.strokeStyle = '#FFF8DC';
+  g.lineWidth = 1.8;
+  g.beginPath();
+  g.moveTo(-16, -34);
+  g.lineTo(-82, -68);
+  g.lineTo(-68, -28);
+  g.lineTo(-28, 6);
   g.closePath();
   g.fill();
-  g.fillStyle = '#F4B942';
+  g.stroke();
+
+  const rightSail = g.createLinearGradient(18, -74, 84, 8);
+  rightSail.addColorStop(0, '#E09A2B');
+  rightSail.addColorStop(0.6, '#92400E');
+  rightSail.addColorStop(1, '#451A03');
+  g.fillStyle = rightSail;
+  g.strokeStyle = 'rgba(255, 228, 160, 0.72)';
   g.beginPath();
-  g.moveTo(-18, -32);
-  g.lineTo(-76, -64);
-  g.lineTo(-32, 4);
+  g.moveTo(16, -34);
+  g.lineTo(82, -68);
+  g.lineTo(68, -28);
+  g.lineTo(28, 6);
   g.closePath();
   g.fill();
+  g.stroke();
+
+  // Foil structural ribs on wings
+  g.strokeStyle = 'rgba(255, 248, 214, 0.45)';
+  g.lineWidth = 1.2;
   g.beginPath();
-  g.moveTo(18, -32);
-  g.lineTo(76, -64);
-  g.lineTo(32, 4);
+  g.moveTo(-20, -24);
+  g.lineTo(-76, -52);
+  g.moveTo(20, -24);
+  g.lineTo(76, -52);
+  g.stroke();
+
+  // Engine bell nozzle
+  g.fillStyle = '#334155';
+  g.beginPath();
+  g.moveTo(-14, 20);
+  g.lineTo(14, 20);
+  g.lineTo(18, 30);
+  g.lineTo(-18, 30);
   g.closePath();
   g.fill();
+
+  // Shaded ceramic-titanium tapered cutter fuselage (sunlit left, indigo shadow right)
+  const hullGrad = g.createLinearGradient(-28, -20, 28, 12);
+  hullGrad.addColorStop(0, '#FFFDF5');
+  hullGrad.addColorStop(0.52, '#E8DFC8');
+  hullGrad.addColorStop(0.75, '#64748B');
+  hullGrad.addColorStop(1, '#1E293B');
+  g.fillStyle = hullGrad;
+  g.strokeStyle = '#FFF8DC';
+  g.lineWidth = 1.6;
+  g.beginPath();
+  g.moveTo(0, -64);
+  g.lineTo(18, -32);
+  g.lineTo(28, 18);
+  g.lineTo(-28, 18);
+  g.lineTo(-18, -32);
+  g.closePath();
+  g.fill();
+  g.stroke();
+
+  // Panel trim + illuminated cyan bridge viewport
+  g.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.moveTo(-22, 0);
+  g.lineTo(22, 0);
+  g.stroke();
   g.fillStyle = '#4DE2D1';
   g.beginPath();
-  g.arc(0, -14, 9, 0, Math.PI * 2);
+  g.ellipse(0, -22, 9.5, 6.5, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#FFFFFF';
+  g.beginPath();
+  g.arc(-3, -24, 2.5, 0, Math.PI * 2);
   g.fill();
   g.restore();
 
+  g.save();
+  g.shadowColor = 'rgba(2, 5, 14, 0.95)';
+  g.shadowBlur = 10;
   g.fillStyle = '#FFE49E';
-  g.font = '900 22px Inter, system-ui, sans-serif';
-  g.fillText('LANDER · SAFE ZONE', rover.landerX - 108, ly - 74);
+  g.font = '900 21px Inter, system-ui, sans-serif';
+  g.fillText('LANDER · SAFE ZONE', rover.landerX - 102, ly - 88);
+  g.restore();
 
   // Dashed Return-Charge Arc
   const ret = computeRoverReturnCost(rover);
   if (Math.abs(rover.roverX - rover.landerX) > 110) {
     g.save();
     g.strokeStyle = 'rgba(244, 185, 66, 0.85)';
-    g.lineWidth = 3.5;
+    g.lineWidth = 3.2;
     g.setLineDash([8, 6]);
     const midX = (rover.roverX + rover.landerX) * 0.5;
     g.beginPath();
-    g.moveTo(rover.roverX - 48, rover.roverY);
-    g.quadraticCurveTo(midX, Math.min(rover.roverY, ly) - 54, rover.landerX + 42, ly + 18);
+    g.moveTo(rover.roverX - 52, rover.roverY - 2);
+    g.quadraticCurveTo(midX, Math.min(rover.roverY, ly) - 48, rover.landerX + 46, ly + 18);
     g.stroke();
-    g.restore();
+    g.setLineDash([]);
+    g.shadowColor = 'rgba(2, 5, 14, 0.95)';
+    g.shadowBlur = 8;
     g.fillStyle = '#FFE49E';
-    g.font = '900 18px Inter, system-ui, sans-serif';
-    g.fillText(`RETURN: ${ret.backCost} CHARGE`, midX - 88, Math.min(rover.roverY, ly) - 50);
+    g.font = '900 17.5px Inter, system-ui, sans-serif';
+    g.fillText(`RETURN: ${ret.backCost} CHARGE`, midX - 88, Math.min(rover.roverY, ly) - 42);
+    g.restore();
   }
 
-  // Glowing Iridium Seam crystals with warm golden light bloom
+  // Faceted glowing Iridium Seam crystals with warm golden light bloom
   const seamY = terrainHeightAt(rover.seamX, rover.seed);
   if (!rover.seamExtracted) {
-    const bloom = g.createRadialGradient(rover.seamX, seamY - 14, 4, rover.seamX, seamY - 14, 62);
-    bloom.addColorStop(0, 'rgba(255, 224, 128, 0.80)');
+    const bloom = g.createRadialGradient(rover.seamX, seamY - 16, 4, rover.seamX, seamY - 16, 76);
+    bloom.addColorStop(0, 'rgba(255, 240, 170, 0.92)');
+    bloom.addColorStop(0.45, 'rgba(244, 185, 66, 0.45)');
     bloom.addColorStop(1, 'rgba(244, 185, 66, 0)');
     g.fillStyle = bloom;
     g.beginPath();
-    g.arc(rover.seamX, seamY - 14, 62, 0, Math.PI * 2);
+    g.arc(rover.seamX, seamY - 16, 76, 0, Math.PI * 2);
     g.fill();
 
-    g.fillStyle = '#F4B942';
-    [
-      [0, 0, -12, -36, 10, -30],
-      [14, 4, 8, -44, 26, -16],
-      [-14, 2, -28, -24, -8, -12],
-    ].forEach(([x0, y0, x1, y1, x2, y2]) => {
+    // Multi-faceted crystalline cluster (lit gold & dark amber faces)
+    const shards = [
+      { pts: [[-10, 4], [-26, -26], [-12, -32], [2, 4]], col: '#F59E0B' },
+      { pts: [[-2, 4], [-10, -44], [6, -38], [10, 4]], col: '#FFE8A3' },
+      { pts: [[2, 4], [6, -38], [14, -34], [10, 4]], col: '#D97706' },
+      { pts: [[8, 6], [14, -48], [28, -22], [18, 6]], col: '#FCD34D' },
+      { pts: [[18, 6], [28, -22], [32, -12], [24, 6]], col: '#B45309' },
+    ];
+    for (const sh of shards) {
+      g.fillStyle = sh.col;
       g.beginPath();
-      g.moveTo(rover.seamX + x0, seamY + y0);
-      g.lineTo(rover.seamX + x1, seamY + y1);
-      g.lineTo(rover.seamX + x2, seamY + y2);
+      sh.pts.forEach(([ox, oy], idx) => (idx === 0 ? g.moveTo(rover.seamX + ox, seamY + oy) : g.lineTo(rover.seamX + ox, seamY + oy)));
       g.closePath();
       g.fill();
-    });
+    }
   }
 
   drawRoverVehicle(g, rover, seamY);

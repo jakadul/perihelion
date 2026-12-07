@@ -67,28 +67,38 @@ export function renderRoutesAndPulses(g, state) {
     g.restore();
 
     g.save();
+    g.strokeStyle = 'rgba(52, 211, 153, 0.24)';
+    g.lineWidth = 14;
+    g.beginPath();
+    g.moveTo(c.x0, c.y0);
+    g.bezierCurveTo(c.cp1x, c.cp1y, c.cp2x, c.cp2y, c.x1, c.y1);
+    g.stroke();
+
     g.strokeStyle = '#34D399';
-    g.lineWidth = 5;
+    g.lineWidth = 4.5;
     g.beginPath();
     g.moveTo(c.x0, c.y0);
     g.bezierCurveTo(c.cp1x, c.cp1y, c.cp2x, c.cp2y, c.x1, c.y1);
     g.stroke();
 
     const pillTxt = state.routePlan.pillLabel;
-    g.font = '900 14px Inter, system-ui, sans-serif';
+    g.font = '900 14.5px Inter, system-ui, sans-serif';
     const pw = g.measureText(pillTxt).width + 26;
-    const pillX = Math.max(320, Math.min(720, (c.cp1x + c.cp2x) * 0.5 - pw * 0.48));
-    const pillY = Math.min(584, Math.max(c.cp1y, c.cp2y) - 44);
+    const pillX = Math.max(330, Math.min(720, (c.cp1x + c.cp2x) * 0.5 - pw * 0.48));
+    const pillY = Math.min(596, Math.max(c.cp1y, c.cp2y) - 34);
     state.routePlan.pillRect = { x: pillX, y: pillY, w: pw, h: 34 };
 
-    g.fillStyle = '#091924';
+    g.shadowColor = 'rgba(52, 211, 153, 0.35)';
+    g.shadowBlur = 14;
+    g.fillStyle = 'rgba(7, 22, 32, 0.92)';
     g.strokeStyle = '#34D399';
     g.lineWidth = 2.2;
     g.beginPath();
     g.roundRect(pillX, pillY, pw, 34, 8);
     g.fill();
     g.stroke();
-    g.fillStyle = '#34D399';
+    g.shadowBlur = 0;
+    g.fillStyle = '#5EEAD4';
     g.fillText(pillTxt, pillX + 13, pillY + 22);
     g.restore();
   }

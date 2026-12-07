@@ -35,14 +35,16 @@ export function renderUmbraShadows(g, state) {
     g.stroke();
     g.setLineDash([]);
 
-    const labelX = Math.min(930, body.x + body.radius + 82);
+    const labelX = Math.min(935, body.x + body.radius + 88);
+    g.shadowColor = 'rgba(2, 5, 14, 0.96)';
+    g.shadowBlur = 10;
     g.fillStyle = '#FF9C91';
-    g.font = '900 14.5px Inter, system-ui, sans-serif';
-    g.fillText('UMBRA SHADOW · SAILS COLD', labelX, body.y - 12);
-    g.fillStyle = '#CFD9F2';
+    g.font = '900 15px Inter, system-ui, sans-serif';
+    g.fillText('UMBRA SHADOW · SAILS COLD', labelX, body.y - 6);
+    g.fillStyle = '#DCE6FF';
     g.font = '700 13px Inter, system-ui, sans-serif';
     const cutFuel = state.routePlan ? state.routePlan.directFuel : 22;
-    g.fillText(`Direct cut burns ${cutFuel} t fuel`, labelX, body.y + 8);
+    g.fillText(`Direct cut burns ${cutFuel} t fuel`, labelX, body.y + 14);
     g.restore();
   }
 }
@@ -82,9 +84,13 @@ function drawJumpGate(g, gate, t) {
   g.stroke();
   g.restore();
 
+  g.save();
+  g.shadowColor = 'rgba(2, 5, 14, 0.96)';
+  g.shadowBlur = 8;
   g.fillStyle = '#E9D5FF';
-  g.font = '900 13px Inter, system-ui, sans-serif';
-  g.fillText(`${gate.name} · ${gate.subtitle}`, gx - 108, gy + 50);
+  g.font = '900 13.5px Inter, system-ui, sans-serif';
+  g.fillText(`${gate.name} · ${gate.subtitle}`, gx - 118, gy - 46);
+  g.restore();
 }
 
 function drawRingedGiant(g, p, seed) {
@@ -164,9 +170,13 @@ function drawRingedGiant(g, p, seed) {
   }
   g.restore();
 
+  g.save();
+  g.shadowColor = 'rgba(2, 5, 14, 0.96)';
+  g.shadowBlur = 8;
   g.fillStyle = '#FFE49E';
-  g.font = '900 14px Inter, system-ui, sans-serif';
-  g.fillText(`${p.name} · ${p.subtitle}`, px - 95, py - pr - 16);
+  g.font = '900 14.5px Inter, system-ui, sans-serif';
+  g.fillText(`${p.name} · ${p.subtitle}`, px - 95, py - pr - 18);
+  g.restore();
 }
 
 function drawWorldOrMoon(g, m, selected, drillMult, seed) {
@@ -203,21 +213,33 @@ function drawWorldOrMoon(g, m, selected, drillMult, seed) {
       g.lineTo(mx + sx * (b - arm), my + sy * b);
       g.stroke();
     });
+    g.save();
+    g.shadowColor = 'rgba(2, 5, 14, 0.96)';
+    g.shadowBlur = 8;
     g.fillStyle = '#4DE2D1';
     g.font = '900 15px Inter, system-ui, sans-serif';
-    g.fillText(`${m.name} · ${m.subtitle}`, mx - 84, my + mr + 36);
+    g.fillText(`${m.name} · ${m.subtitle}`, mx - 84, my + mr + 32);
     g.fillStyle = '#FFE49E';
     g.font = '800 13px Inter, system-ui, sans-serif';
     const yieldVal = Math.round((m.relicValue || 360) * drillMult);
     const subTxt = m.scanned ? `+${yieldVal} DATA · [E] DEPLOY ROVER` : '[Space] SCAN TO UNLOCK ROVER';
-    g.fillText(subTxt, mx - 98, my + mr + 56);
+    g.fillText(subTxt, mx - 98, my + mr + 52);
+    g.restore();
   } else if (m.charted) {
+    g.save();
+    g.shadowColor = 'rgba(2, 5, 14, 0.96)';
+    g.shadowBlur = 8;
     g.fillStyle = '#FFE49E';
-    g.font = '900 12.5px Inter, system-ui, sans-serif';
-    g.fillText(`${m.name} ✓ CHARTED`, mx - 50, my + mr + 18);
+    g.font = '900 13px Inter, system-ui, sans-serif';
+    g.fillText(`${m.name} ✓ CHARTED`, mx + mr + 10, my + 5);
+    g.restore();
   } else {
+    g.save();
+    g.shadowColor = 'rgba(2, 5, 14, 0.96)';
+    g.shadowBlur = 8;
     g.fillStyle = m.scanned ? '#4DE2D1' : '#A7F3D0';
-    g.font = '800 12px Inter, system-ui, sans-serif';
-    g.fillText(`${m.name} · ${m.scanned ? 'SCANNED' : 'UNSCANNED'}`, mx - 58, my + mr + 18);
+    g.font = '800 12.5px Inter, system-ui, sans-serif';
+    g.fillText(`${m.name} · ${m.scanned ? 'SCANNED' : 'UNSCANNED'}`, mx - 58, my + mr + 20);
+    g.restore();
   }
 }

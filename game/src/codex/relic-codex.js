@@ -35,15 +35,17 @@ export function buildCodexCatalog() {
 export function buildCodexMatrixTiles(catalog, discoveredSet, maxTiles = 24) {
   const tiles = [];
   const bucketSize = Math.max(1, Math.floor(catalog.length / maxTiles));
+  const glyphs = ['✦', '◈', '❄', '◉'];
   for (let i = 0; i < maxTiles; i++) {
     const start = i * bucketSize;
     const slice = catalog.slice(start, start + bucketSize);
     const entry = slice[0] || catalog[i];
     const lit = slice.some((e) => discoveredSet.has(e.id));
+    const gChar = glyphs[(entry.ring + i) % glyphs.length];
     tiles.push({
       id: entry.id,
       cls: lit ? entry.style : 'dim',
-      label: lit ? entry.badge : '·',
+      label: lit ? `${gChar} ${entry.badge}` : '·',
       name: entry.name,
       ring: entry.ring,
     });

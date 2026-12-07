@@ -27,7 +27,7 @@ export function updateVoyageHud(dom, state) {
       .join('');
   }
 
-  dom.cxTitle.textContent = `SOLAR CODEX · ${ledger.codexCount}/${ledger.codexTotal} RELICS · ${state.atlas.totalWorlds} WORLDS · ${state.atlas.totalBodies} MOONS · 84 EVENTS · 20 REFITS`;
+  dom.cxTitle.textContent = `SOLAR CODEX ARCHIVE · ${ledger.codexCount} / ${ledger.codexTotal} RELICS BANKED`;
   if (dom.cxGrid.dataset.count !== String(ledger.codexCount)) {
     dom.cxGrid.dataset.count = String(ledger.codexCount);
     dom.cxGrid.innerHTML = '';

@@ -4,6 +4,8 @@
  * on the right half of the Split Observatory Atlas view.
  */
 
+import { drawSolarCutter } from './cutter-sprite.js';
+
 export function renderAbyssSingularity(g, width, height, state) {
   const bx = 310;
   const by = 415;
@@ -102,47 +104,60 @@ export function renderAbyssSingularity(g, width, height, state) {
   g.stroke();
   g.restore();
 
-  // Emerald escape slingshot arc + Golden Cutter grazing event horizon
-  g.strokeStyle = '#34D399';
-  g.lineWidth = 6;
+  // Doppler flare bloom on approaching left limb of accretion disk
+  const doppler = g.createRadialGradient(bx - 165, by + 28, 6, bx - 165, by + 28, 92);
+  doppler.addColorStop(0, 'rgba(255, 253, 240, 0.85)');
+  doppler.addColorStop(0.45, 'rgba(255, 210, 125, 0.40)');
+  doppler.addColorStop(1, 'rgba(255, 210, 125, 0)');
+  g.fillStyle = doppler;
   g.beginPath();
-  g.moveTo(510, 175);
-  g.quadraticCurveTo(605, 415, 415, 615);
-  g.stroke();
+  g.arc(bx - 165, by + 28, 92, 0, Math.PI * 2);
+  g.fill();
 
-  const shipY = 305 + Math.sin(t * 1.6) * 8;
+  // Emerald escape slingshot arc (soft outer glow + crisp vector trajectory)
   g.save();
-  g.translate(546, shipY);
-  g.rotate(1.42);
-  g.fillStyle = '#F4B942';
-  g.strokeStyle = '#FFF8DC';
-  g.lineWidth = 2;
+  g.strokeStyle = 'rgba(52, 211, 153, 0.28)';
+  g.lineWidth = 15;
   g.beginPath();
-  g.moveTo(14, -5);
-  g.lineTo(-18, -64);
-  g.lineTo(-2, -12);
-  g.closePath();
-  g.fill();
+  g.moveTo(514, 178);
+  g.quadraticCurveTo(604, 415, 420, 616);
   g.stroke();
+  g.strokeStyle = '#34D399';
+  g.lineWidth = 5.5;
   g.beginPath();
-  g.moveTo(14, 5);
-  g.lineTo(-18, 64);
-  g.lineTo(-2, 12);
-  g.closePath();
-  g.fill();
+  g.moveTo(514, 178);
+  g.quadraticCurveTo(604, 415, 420, 616);
   g.stroke();
-  g.fillStyle = '#F8F1E1';
-  g.beginPath();
-  g.moveTo(32, 0);
-  g.lineTo(-18, -10);
-  g.lineTo(-22, 0);
-  g.lineTo(-18, 10);
-  g.closePath();
-  g.fill();
   g.restore();
 
+  // Iconic Solar Cutter (cold steel sails in 0% sunlight + chemical burn plume!) grazing the horizon
+  const shipY = 312 + Math.sin(t * 1.6) * 8;
+  g.save();
+  g.translate(552, shipY);
+  g.scale(0.86, 0.86);
+  drawSolarCutter(
+    g,
+    { x: 0, y: 0, heading: 1.44, inShadow: true, thrusting: true },
+    state.cargo ? state.cargo.length : 5
+  );
+  g.restore();
+
+  // Clean translucent emerald callout pill positioned clearly to the LEFT of the trajectory arc
   const dv = Math.round(state.abyss.freeDv * (1 + state.crewBonuses.slingBonus));
-  g.fillStyle = '#34D399';
-  g.font = '900 24px Inter, system-ui, sans-serif';
-  g.fillText(`+${dv} m/s FREE`, 418, 222);
+  const pillTxt = `+${dv} m/s FREE`;
+  g.save();
+  g.font = '900 20px Inter, system-ui, sans-serif';
+  const pw = g.measureText(pillTxt).width + 24;
+  const px = 328;
+  const py = 188;
+  g.fillStyle = 'rgba(6, 26, 28, 0.88)';
+  g.strokeStyle = '#34D399';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.roundRect(px, py, pw, 36, 8);
+  g.fill();
+  g.stroke();
+  g.fillStyle = '#5EEAD4';
+  g.fillText(pillTxt, px + 12, py + 25);
+  g.restore();
 }
