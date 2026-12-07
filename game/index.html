@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PERIHELION — Solar Sail Space Exploration</title>
+  <link rel="stylesheet" href="./styles/perihelion.css">
+</head>
+<body>
+  <main id="stage">
+    <!-- MODE 1: ORBITAL SPACEFLIGHT -->
+    <section id="screen-flight" class="screen">
+      <canvas id="flight-canvas" width="1280" height="800"></canvas>
+      <header class="topbar">
+        <div class="brand"><b>PERIHELION</b><span id="brand-sub">SOLARIS REACH · SYS 4/28 · RING 4 (×4)</span></div>
+        <div class="bar-math">
+          <span class="bm">FUEL<b id="fuel-val">28 t</b></span>
+          <span class="bm">HOME<b id="home-val">34 t</b></span>
+          <span class="bm-short" id="short-pill">SHORT 6 t</span>
+          <button type="button" class="bm-drop" id="drop-btn">[X] DROP -0.9 t → 27 t SAFE</button>
+        </div>
+        <div class="stats">
+          <div class="st"><span class="k">DAY</span><span class="v cyan" id="day-val">18 / 40</span></div>
+          <div class="st"><span class="k" id="hold-key">HOLD (+24%)</span><span class="v" id="hold-val">5 / 8</span></div>
+          <div class="st"><span class="k">SAIL</span><span class="v em" id="sail-val">68% SUN</span></div>
+          <div class="st"><span class="k">CODEX</span><span class="v gold" id="codex-val">4,820</span></div>
+        </div>
+      </header>
+
+      <div class="rule-whisper">SUNLIGHT IS FREE THRUST &middot; SHADOWS BURN FUEL &middot; CARGO ADDS RETURN MASS</div>
+      <div id="toast" class="hidden"></div>
+
+      <aside id="hail-card" class="hail-card">
+        <div class="hc-k" id="hail-title">RIVAL VESPID HAILS &middot; RACE 6/10 vs 4/10</div>
+        <div class="hc-sub" id="hail-sub">"Trade Amber Core for +14 t fuel, or we claim Cyrene IV first."</div>
+        <div class="hc-btns">
+          <button type="button" class="hc-btn tr" id="hail-trade-btn">[T] TRADE +14 t FUEL</button>
+          <button type="button" class="hc-btn rf" id="hail-refuse-btn">[R] KEEP &amp; RACE</button>
+        </div>
+      </aside>
+
+      <footer class="dock">
+        <div class="dcol">
+          <div class="dk" id="course-title">COURSE &amp; CREW WATCH &middot; CYRENE IV (&times;4)</div>
+          <div class="ds" id="course-line"></div>
+          <div class="crew-line" id="crew-line"></div>
+        </div>
+        <div class="dcol">
+          <div class="dk" id="scan-title">RADAR SCAN ANSWER &middot; CYRENE IV (ICE MOON)</div>
+          <div class="ds" id="scan-body"></div>
+        </div>
+        <div class="dcol">
+          <div class="dk" id="log-title">SHIP LOG &middot; 11/96 FINDS &middot; 28 SYSTEMS &middot; 112 WORLDS</div>
+          <div class="log-row" id="log-row-1"></div>
+          <div class="log-row" id="log-row-2"></div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- MODE 2: PLAYABLE SURFACE ROVER -->
+    <section id="screen-rover" class="screen hidden">
+      <canvas id="rover-canvas" width="1280" height="800"></canvas>
+      <header class="rtop">
+        <div class="rt-l" id="rover-title">SURFACE ROVER &middot; CYRENE IV (DAY 19)</div>
+        <div class="rt-m" id="rover-math">CHARGE 42 &middot; BACK 54 &middot; SHORT 12</div>
+        <div class="rt-r" id="rover-eclipse">ECLIPSE IN 14 s</div>
+      </header>
+      <footer class="rbot">
+        <div class="rb-info">
+          <b id="rover-seam-title">IRIDIUM SEAM &middot; +540 DATA (+0.9 t)</b>
+          <span id="rover-seam-sub">KAI bonus &times;1.5 active</span>
+        </div>
+        <div class="rb-btns">
+          <button type="button" class="rbtn pri" id="rover-drill-btn">[E] DRILL SEAM</button>
+          <button type="button" class="rbtn sec" id="rover-launch-btn">[L] LAUNCH ORBIT</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- MODE 3: SPLIT OBSERVATORY ATLAS & RING-6 APHELION ABYSS -->
+    <section id="screen-atlas" class="screen hidden">
+      <div class="sp">
+        <div class="sleft">
+          <canvas id="atlas-canvas" width="620" height="800"></canvas>
+          <div id="refits-drawer" class="hidden">
+            <h3>SHIP REFIT HANGAR</h3>
+            <div class="refits-grid" id="refits-list"></div>
+          </div>
+        </div>
+        <div class="sright">
+          <canvas id="abyss-canvas" width="660" height="800"></canvas>
+          <div class="rhead">
+            <div class="k" id="abyss-kicker">RING 6 &middot; 0% SUNLIGHT &middot; PAYS &times;6</div>
+            <b id="abyss-title">APHELION ABYSS</b>
+            <span id="abyss-meta">DAY 29 / 40 &middot; FUEL 19 t &middot; SAILS DEAD</span>
+          </div>
+          <div class="rfoot">
+            <div class="opts">
+              <button type="button" class="opt" id="abyss-opt-1">
+                <div class="ok" id="opt1-k">[1] DIRECT BURN</div>
+                <b id="opt1-val">28 t &middot; 1.1 d</b>
+                <span id="opt1-sub" style="color:#FF9C91">STRANDED (SHORT 9 t)</span>
+              </button>
+              <button type="button" class="opt best" id="abyss-opt-2">
+                <div class="ok" id="opt2-k">[2] HORIZON SLING (BEST)</div>
+                <b id="opt2-val">4 t &middot; 2.6 d</b>
+                <span id="opt2-sub" style="color:#34D399">+240 m/s FREE &middot; +2,100 CORE</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 4: VOYAGE COMPLETE & RELIC CODEX -->
+    <section id="screen-voyage" class="screen hidden">
+      <div class="vp">
+        <div class="vh">
+          <div class="vh-l">
+            <b id="voyage-title">VOYAGE COMPLETE</b>
+            <span id="voyage-sub">DAY 36 / 40 &middot; HOME SAFE (11 t FUEL) &middot; 3 / 3 COMMISSIONS CLEARED</span>
+          </div>
+          <div class="grade" id="voyage-grade">S</div>
+        </div>
+        <div class="vstats">
+          <div class="vs"><span class="k">BANKED CODEX</span><div class="v gold" id="vs-banked">9,420</div></div>
+          <div class="vs"><span class="k">SLING FREE &Delta;v</span><div class="v em" id="vs-sling">+640</div></div>
+          <div class="vs"><span class="k">SYSTEMS CHARTED</span><div class="v" id="vs-systems">19 / 28</div></div>
+          <div class="vs"><span class="k">RIVAL RACE</span><div class="v em" id="vs-rival">8 vs 5</div></div>
+        </div>
+        <div class="codex-box">
+          <div class="cx-h"><span id="cx-title">SOLAR CODEX MATRIX &middot; 27 / 96 RELICS &middot; 112 WORLDS &middot; 16 REFITS</span><span>6 RINGS (&times;1 &rarr; &times;6)</span></div>
+          <div class="cx-grid" id="cx-grid"></div>
+        </div>
+        <div class="vfinds">
+          <div class="vf" id="vf-0"><div class="tag"></div><b></b><div class="pts"></div><p></p></div>
+          <div class="vf" id="vf-1"><div class="tag"></div><b></b><div class="pts"></div><p></p></div>
+          <div class="vf" id="vf-2"><div class="tag"></div><b></b><div class="pts"></div><p></p></div>
+        </div>
+        <div class="vfoot">
+          <div class="vnote" id="voyage-foot-note"></div>
+          <button type="button" class="vgo" id="voyage-next-btn">ENTER &blacktriangleright; EXPEDITION 5</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./src/boot.js"></script>
+</body>
+</html>
