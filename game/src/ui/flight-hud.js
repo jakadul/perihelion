@@ -47,9 +47,11 @@ export function updateFlightHud(dom, state) {
     dom.dropBtn.style.display = 'none';
   }
 
-  dom.dayVal.textContent = `${Math.round(state.day)} / ${state.maxDays}`;
+  dom.dayVal.textContent = `${Math.round(state.day)}/40`;
+  if (dom.airVal) dom.airVal.textContent = `${Math.round(state.survival.oxygenDays)} d`;
+  if (dom.hullVal) dom.hullVal.textContent = `${Math.round(state.survival.hullPct)}%`;
   dom.holdKey.textContent = `HOLD (${cargoTons.toFixed(1)} t)`;
-  dom.holdVal.textContent = `${state.cargo.length} / ${state.holdCapacity}`;
+  dom.holdVal.textContent = `${state.cargo.length}/${state.holdCapacity}`;
   dom.sailVal.textContent = state.ship.inShadow ? 'COLD 0%' : state.ship.sailLabel;
   dom.sailVal.className = state.ship.inShadow ? 'v coral' : 'v em';
   dom.codexVal.textContent = state.bankedCodex.toLocaleString('en-US');

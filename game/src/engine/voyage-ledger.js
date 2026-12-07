@@ -5,6 +5,7 @@
  */
 
 import { resolveVoyageGrade } from '../data/voyage-grades.js';
+import { evaluateEarnedMedals } from '../codex/medals-feats.js';
 
 export function evaluateVoyageLedger(state, stranded = false) {
   const cargoTotal = state.cargo.reduce((s, c) => s + c.value, 0);
@@ -29,12 +30,16 @@ export function evaluateVoyageLedger(state, stranded = false) {
         desc: 'Burned dark fuel to outrun Rival Vespid',
       };
 
+  const medalsSummary = evaluateEarnedMedals({ ...state, bankedCodex: bankedTotal });
+
   return {
     stranded,
     grade,
     day: Math.min(state.maxDays, Math.round(state.day)),
     maxDays: state.maxDays,
     fuelLeft: Math.round(state.fuel),
+    oxygenLeft: Math.round(state.survival ? state.survival.oxygenDays : 14),
+    hullLeft: Math.round(state.survival ? state.survival.hullPct : 86),
     clearedCommissions,
     totalCommissions: state.commissions.length,
     bankedCodex: bankedTotal,
@@ -45,6 +50,9 @@ export function evaluateVoyageLedger(state, stranded = false) {
     rivalWins: state.rival.rivalWins,
     codexCount: state.codexDiscovered.size,
     codexTotal: state.codexCatalog.length,
+    medals: medalsSummary.earned.slice(0, 3),
+    earnedMedalsCount: medalsSummary.earnedCount,
+    totalMedals: medalsSummary.totalMedals,
     unlockedRefitName: 'Solar Mirror (+35% sail)',
     highlights: [
       {

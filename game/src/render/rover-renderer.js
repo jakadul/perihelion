@@ -1,14 +1,17 @@
 /**
- * Renders the Playable Surface Rover scene: towering ringed giant on the alien horizon,
- * mountain ridges, procedural terrain, cryo geysers, Iridium crystal seam, landed Solar Cutter,
- * return-charge arc, 6-wheel Rover with laser drill sparks, and advancing dark Eclipse Wall.
+ * Renders the Playable Surface Rover scene using procedural FBM-textured Solaris VI on the horizon,
+ * multi-layer ice ridges, procedural terrain with rover tire tracks, volumetric cryo geyser mist,
+ * glowing Iridium crystal bloom, landed Solar Cutter, Subsurface Core Radar, and advancing Eclipse Wall.
  */
 
 import { computeRoverReturnCost, terrainHeightAt } from '../rover/surface-rover.js';
 import { getBiomeProfile } from '../data/biomes.js';
 import { drawRoverVehicle } from './rover-vehicle.js';
+import { getPlanetSprite } from './planet-textures.js';
+import { renderCryoWeather } from '../rover/cryo-weather.js';
+import { renderSubsurfaceStrata } from './rover-strata.js';
 
-export function renderRoverScene(g, width, height, rover, eclipseWall) {
+export function renderRoverScene(g, width, height, rover, eclipseWall, weather = null) {
   const biome = getBiomeProfile(rover.biome);
   const sky = g.createLinearGradient(0, 74, 0, 560);
   sky.addColorStop(0, biome.sky[0]);
@@ -17,58 +20,70 @@ export function renderRoverScene(g, width, height, rover, eclipseWall) {
   g.fillStyle = sky;
   g.fillRect(0, 0, width, height);
 
-  // Starfield above alien horizon
+  // Crisp alien night starfield
   let s = 19 + rover.seed * 7;
   const rnd = () => {
     s = (s * 16807) % 2147483647;
     return s / 2147483647;
   };
-  for (let i = 0; i < 120; i++) {
-    g.fillStyle = 'rgba(240, 248, 255, 0.78)';
+  for (let i = 0; i < 140; i++) {
+    g.fillStyle = 'rgba(240, 248, 255, 0.80)';
     g.beginPath();
     g.arc(rnd() * 980, 82 + rnd() * 310, rnd() < 0.2 ? 2.2 : 1.1, 0, Math.PI * 2);
     g.fill();
   }
 
-  // Towering ringed Solaris VI rising over horizon
-  g.save();
-  const gx = 520;
+  // Towering procedural FBM-textured SOLARIS VI rising over horizon!
+  const gx = 535;
   const gy = 315;
-  const gr = 180;
-  const pg = g.createRadialGradient(gx - 70, gy - 40, 20, gx, gy, gr * 1.15);
-  pg.addColorStop(0, '#FFEAB0');
-  pg.addColorStop(0.45, '#DE9446');
-  pg.addColorStop(0.85, '#25526B');
-  pg.addColorStop(1, '#091529');
-  g.fillStyle = pg;
-  g.beginPath();
-  g.arc(gx, gy, gr, 0, Math.PI * 2);
-  g.fill();
+  const gr = 178;
+  const sprite = getPlanetSprite('solaris-horizon', gr, 'gas-giant', rover.seed);
+  g.drawImage(sprite.canvas, gx - sprite.size * 0.5, gy - sprite.size * 0.5);
+  g.save();
   g.translate(gx, gy);
   g.rotate(-0.22);
-  g.strokeStyle = 'rgba(255, 224, 150, 0.68)';
-  g.lineWidth = 19;
+  g.strokeStyle = 'rgba(255, 224, 150, 0.72)';
+  g.lineWidth = 20;
   g.beginPath();
-  g.ellipse(0, 0, 290, 60, 0, 0, Math.PI);
+  g.ellipse(0, 0, 295, 62, 0, 0, Math.PI);
+  g.stroke();
+  g.strokeStyle = 'rgba(77, 226, 209, 0.35)';
+  g.lineWidth = 5;
+  g.beginPath();
+  g.ellipse(0, 0, 255, 52, 0, 0, Math.PI);
   g.stroke();
   g.restore();
 
-  // Distant mountain ridge silhouette
-  g.fillStyle = biome.ridge;
+  // Layered distant ice canyon silhouettes
+  g.fillStyle = 'rgba(18, 42, 68, 0.82)';
   g.beginPath();
-  g.moveTo(0, 520);
-  g.lineTo(180, 390);
-  g.lineTo(360, 480);
-  g.lineTo(610, 355);
-  g.lineTo(840, 470);
-  g.lineTo(1060, 370);
-  g.lineTo(1280, 450);
+  g.moveTo(0, 505);
+  g.lineTo(135, 370);
+  g.lineTo(310, 468);
+  g.lineTo(540, 345);
+  g.lineTo(790, 455);
+  g.lineTo(1010, 355);
+  g.lineTo(1280, 445);
   g.lineTo(1280, 700);
   g.lineTo(0, 700);
   g.closePath();
   g.fill();
 
-  // Procedural foreground terrain curve
+  g.fillStyle = biome.ridge;
+  g.beginPath();
+  g.moveTo(0, 525);
+  g.lineTo(220, 425);
+  g.lineTo(410, 495);
+  g.lineTo(660, 385);
+  g.lineTo(900, 490);
+  g.lineTo(1140, 405);
+  g.lineTo(1280, 470);
+  g.lineTo(1280, 700);
+  g.lineTo(0, 700);
+  g.closePath();
+  g.fill();
+
+  // Procedural foreground cryo terrain curve with specular rim highlight
   const tg = g.createLinearGradient(0, 495, 0, 700);
   tg.addColorStop(0, biome.ground[0]);
   tg.addColorStop(0.35, biome.ground[1]);
@@ -84,22 +99,49 @@ export function renderRoverScene(g, width, height, rover, eclipseWall) {
   g.closePath();
   g.fill();
 
-  // Pulsing Cryo Geyser plume
+  // Sunlit snow-crust rim highlight + rover tire tracks from Lander to Rover
+  g.strokeStyle = 'rgba(232, 255, 255, 0.55)';
+  g.lineWidth = 3;
+  g.beginPath();
+  for (let x = 0; x <= 985; x += 20) {
+    const y = terrainHeightAt(x, rover.seed);
+    if (x === 0) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  }
+  g.stroke();
+
+  g.save();
+  g.strokeStyle = 'rgba(15, 38, 62, 0.45)';
+  g.lineWidth = 4;
+  g.setLineDash([7, 5]);
+  g.beginPath();
+  const minX = Math.min(rover.landerX + 20, rover.roverX);
+  const maxX = Math.max(rover.landerX + 20, rover.roverX);
+  for (let x = minX; x <= maxX; x += 14) {
+    const y = terrainHeightAt(x, rover.seed) + 10;
+    if (x === minX) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  }
+  g.stroke();
+  g.restore();
+
+  // Volumetric pulsing Cryo Geyser plume with mist glow
   const gBaseY = terrainHeightAt(rover.geyserX, rover.seed) + 4;
-  const plumeH = 300 + Math.sin(rover.geyserPhase) * 38;
+  const plumeH = 310 + Math.sin(rover.geyserPhase) * 34;
   const gp = g.createLinearGradient(rover.geyserX, gBaseY, rover.geyserX, gBaseY - plumeH);
-  gp.addColorStop(0, 'rgba(130, 250, 255, 0.94)');
+  gp.addColorStop(0, 'rgba(180, 255, 255, 0.96)');
+  gp.addColorStop(0.45, 'rgba(110, 238, 255, 0.55)');
   gp.addColorStop(1, 'rgba(130, 250, 255, 0)');
   g.fillStyle = gp;
   g.beginPath();
-  g.moveTo(rover.geyserX - 16, gBaseY);
-  g.lineTo(rover.geyserX - 52, gBaseY - plumeH);
-  g.lineTo(rover.geyserX + 52, gBaseY - plumeH);
-  g.lineTo(rover.geyserX + 16, gBaseY);
+  g.moveTo(rover.geyserX - 18, gBaseY);
+  g.lineTo(rover.geyserX - 64, gBaseY - plumeH);
+  g.lineTo(rover.geyserX + 64, gBaseY - plumeH);
+  g.lineTo(rover.geyserX + 18, gBaseY);
   g.closePath();
   g.fill();
 
-  // Advancing Dark Eclipse Wall sweeping from right
+  // Advancing Dark Eclipse Wall
   const wx = eclipseWall.x;
   const ew = g.createLinearGradient(wx - 50, 0, Math.min(width, wx + 295), 0);
   ew.addColorStop(0, 'rgba(4, 7, 18, 0)');
@@ -125,7 +167,7 @@ export function renderRoverScene(g, width, height, rover, eclipseWall) {
   g.font = '800 19px Inter, system-ui, sans-serif';
   g.fillText('Solar charge → 0', Math.min(1040, wx + 22), 254);
 
-  // Landed Golden Solar Cutter (Safe Zone)
+  // Landed Golden Solar Cutter Safe Zone
   const ly = terrainHeightAt(rover.landerX, rover.seed) - 36;
   g.save();
   g.translate(rover.landerX, ly);
@@ -167,7 +209,7 @@ export function renderRoverScene(g, width, height, rover, eclipseWall) {
   g.font = '900 22px Inter, system-ui, sans-serif';
   g.fillText('LANDER · SAFE ZONE', rover.landerX - 108, ly - 74);
 
-  // Return-charge dashed golden arc back to Lander
+  // Dashed Return-Charge Arc
   const ret = computeRoverReturnCost(rover);
   if (Math.abs(rover.roverX - rover.landerX) > 110) {
     g.save();
@@ -185,9 +227,17 @@ export function renderRoverScene(g, width, height, rover, eclipseWall) {
     g.fillText(`RETURN: ${ret.backCost} CHARGE`, midX - 88, Math.min(rover.roverY, ly) - 50);
   }
 
-  // Glowing Iridium Seam crystals
+  // Glowing Iridium Seam crystals with warm golden light bloom
   const seamY = terrainHeightAt(rover.seamX, rover.seed);
   if (!rover.seamExtracted) {
+    const bloom = g.createRadialGradient(rover.seamX, seamY - 14, 4, rover.seamX, seamY - 14, 62);
+    bloom.addColorStop(0, 'rgba(255, 224, 128, 0.80)');
+    bloom.addColorStop(1, 'rgba(244, 185, 66, 0)');
+    g.fillStyle = bloom;
+    g.beginPath();
+    g.arc(rover.seamX, seamY - 14, 62, 0, Math.PI * 2);
+    g.fill();
+
     g.fillStyle = '#F4B942';
     [
       [0, 0, -12, -36, 10, -30],
@@ -203,10 +253,11 @@ export function renderRoverScene(g, width, height, rover, eclipseWall) {
     });
   }
 
-  // 6-Wheel Solar Rover + active cyan laser drill beam + sparks
   drawRoverVehicle(g, rover, seamY);
 
-  // Clear floating status callout above rover
+  if (weather) renderCryoWeather(g, weather);
+  renderSubsurfaceStrata(g, rover);
+
   if (rover.drilling || rover.seamExtracted) {
     g.fillStyle = '#4DE2D1';
     g.font = '900 24px Inter, system-ui, sans-serif';

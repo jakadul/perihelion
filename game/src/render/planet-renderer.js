@@ -1,16 +1,17 @@
 /**
- * Renders celestial bodies, geometric planet umbra shadow cones, gravity well astrolabe rings,
- * storm giant atmospheric bands, scan brackets, and outer-ring relay gates.
+ * Renders procedural FBM-textured planets, Cassini-gap volumetric dust rings,
+ * geometric umbra shadow cones, astrolabe gravity wells, scan brackets, and jump gates.
  */
 
 import { computeUmbraCone } from '../solar/umbra-shadow.js';
+import { getPlanetSprite } from './planet-textures.js';
 
 export function renderUmbraShadows(g, state) {
   for (const body of state.bodies) {
     if (!body.castsShadow) continue;
     const cone = computeUmbraCone(state.sunX, state.sunY, body);
     const sh = g.createLinearGradient(cone.originX, cone.originY, 1280, cone.originY - 24);
-    sh.addColorStop(0, 'rgba(2, 4, 12, 0.94)');
+    sh.addColorStop(0, 'rgba(2, 4, 12, 0.95)');
     sh.addColorStop(1, 'rgba(2, 4, 12, 0.66)');
 
     g.save();
@@ -23,7 +24,7 @@ export function renderUmbraShadows(g, state) {
     g.closePath();
     g.fill();
 
-    g.strokeStyle = 'rgba(242, 92, 77, 0.62)';
+    g.strokeStyle = 'rgba(242, 92, 77, 0.65)';
     g.lineWidth = 2.2;
     g.setLineDash([6, 6]);
     g.beginPath();
@@ -51,9 +52,9 @@ export function renderCelestialBodies(g, state) {
     if (body.isGate) {
       drawJumpGate(g, body, state.time);
     } else if (body.biome === 'gas-giant') {
-      drawRingedGiant(g, body);
+      drawRingedGiant(g, body, state.seed);
     } else {
-      drawWorldOrMoon(g, body, body.id === state.selectedBodyId, state.crewBonuses.drillMult);
+      drawWorldOrMoon(g, body, body.id === state.selectedBodyId, state.crewBonuses.drillMult, state.seed);
     }
   }
 }
@@ -62,22 +63,22 @@ function drawJumpGate(g, gate, t) {
   const gx = gate.x;
   const gy = gate.y;
   const pulse = 1 + Math.sin(t * 2.6) * 0.06;
-  const gg = g.createRadialGradient(gx, gy, 4, gx, gy, 42 * pulse);
+  const gg = g.createRadialGradient(gx, gy, 3, gx, gy, 46 * pulse);
   gg.addColorStop(0, '#FFFFFF');
-  gg.addColorStop(0.28, '#9333EA');
-  gg.addColorStop(0.65, 'rgba(77,226,209,0.22)');
+  gg.addColorStop(0.24, '#C084FC');
+  gg.addColorStop(0.58, 'rgba(77,226,209,0.28)');
   gg.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gg;
   g.beginPath();
-  g.arc(gx, gy, 42 * pulse, 0, Math.PI * 2);
+  g.arc(gx, gy, 46 * pulse, 0, Math.PI * 2);
   g.fill();
 
   g.save();
   g.strokeStyle = '#F4B942';
-  g.lineWidth = 2;
+  g.lineWidth = 2.2;
   g.setLineDash([5, 4]);
   g.beginPath();
-  g.arc(gx, gy, 30, t * 0.35, t * 0.35 + Math.PI * 2);
+  g.arc(gx, gy, 31, t * 0.35, t * 0.35 + Math.PI * 2);
   g.stroke();
   g.restore();
 
@@ -86,13 +87,13 @@ function drawJumpGate(g, gate, t) {
   g.fillText(`${gate.name} · ${gate.subtitle}`, gx - 108, gy + 50);
 }
 
-function drawRingedGiant(g, p) {
+function drawRingedGiant(g, p, seed) {
   const px = p.x;
   const py = p.y;
   const pr = p.radius;
 
-  // Gravity well concentric rings
-  g.strokeStyle = 'rgba(77, 226, 209, 0.28)';
+  // Astrolabe gravity well concentric rings
+  g.strokeStyle = 'rgba(77, 226, 209, 0.30)';
   g.lineWidth = 1.6;
   [pr * 1.45, pr * 1.95].forEach((R) => {
     g.beginPath();
@@ -100,62 +101,67 @@ function drawRingedGiant(g, p) {
     g.stroke();
   });
 
-  // Back ring
+  // Back multi-band planetary ring with Cassini gap
   g.save();
   g.translate(px, py);
   g.rotate(-0.24);
   g.beginPath();
-  g.ellipse(0, 0, pr * 1.82, pr * 0.43, 0, Math.PI, Math.PI * 2);
-  g.strokeStyle = 'rgba(244, 198, 120, 0.56)';
-  g.lineWidth = 16;
+  g.ellipse(0, 0, pr * 1.92, pr * 0.45, 0, Math.PI, Math.PI * 2);
+  g.strokeStyle = 'rgba(244, 198, 120, 0.45)';
+  g.lineWidth = 12;
+  g.stroke();
+  g.beginPath();
+  g.ellipse(0, 0, pr * 1.68, pr * 0.39, 0, Math.PI, Math.PI * 2);
+  g.strokeStyle = 'rgba(255, 226, 165, 0.52)';
+  g.lineWidth = 10;
   g.stroke();
   g.restore();
 
-  // Painterly banded sphere with day/night terminator
-  g.save();
+  // Soft solar atmospheric aura behind planet
+  const aura = g.createRadialGradient(px - pr * 0.3, py - pr * 0.1, pr * 0.7, px, py, pr * 1.24);
+  aura.addColorStop(0, 'rgba(255, 228, 160, 0.36)');
+  aura.addColorStop(0.65, 'rgba(77, 226, 209, 0.12)');
+  aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  g.fillStyle = aura;
   g.beginPath();
-  g.arc(px, py, pr, 0, Math.PI * 2);
-  g.clip();
-  const pg = g.createRadialGradient(px - pr * 0.46, py - pr * 0.23, 14, px + 18, py + 12, pr * 1.25);
-  pg.addColorStop(0, p.palette[0] || '#FFF5CC');
-  pg.addColorStop(0.28, p.palette[1] || '#E8A550');
-  pg.addColorStop(0.56, p.palette[2] || '#2A6D7D');
-  pg.addColorStop(0.84, p.palette[3] || '#0D213B');
-  pg.addColorStop(1, p.palette[4] || '#040915');
-  g.fillStyle = pg;
-  g.fillRect(px - pr, py - pr, pr * 2, pr * 2);
-
-  for (let y = -pr * 0.8; y <= pr * 0.8; y += 17) {
-    g.fillStyle = Math.round(y) % 34 === 0 ? 'rgba(255,235,180,0.19)' : 'rgba(14,48,78,0.24)';
-    g.fillRect(px - pr, py + y, pr * 2, 8);
-  }
-  // Storm eye swirl
-  g.fillStyle = 'rgba(255, 220, 150, 0.36)';
-  g.beginPath();
-  g.ellipse(px - 24, py + 20, 26, 12, -0.1, 0, Math.PI * 2);
+  g.arc(px, py, pr * 1.24, 0, Math.PI * 2);
   g.fill();
-  g.restore();
 
-  g.strokeStyle = 'rgba(255, 232, 165, 0.58)';
-  g.lineWidth = 2.2;
-  g.beginPath();
-  g.arc(px, py, pr, 0, Math.PI * 2);
-  g.stroke();
+  // Procedural spherical FBM-textured storm giant sprite!
+  const sprite = getPlanetSprite(p.id, pr, 'gas-giant', seed);
+  g.drawImage(sprite.canvas, px - sprite.size * 0.5, py - sprite.size * 0.5);
 
-  // Front ring
+  // Front multi-band Cassini-gap ring + glittering dust ice particles!
   g.save();
   g.translate(px, py);
   g.rotate(-0.24);
   g.beginPath();
-  g.ellipse(0, 0, pr * 1.82, pr * 0.43, 0, 0, Math.PI);
-  g.strokeStyle = 'rgba(244, 198, 120, 0.80)';
-  g.lineWidth = 16;
+  g.ellipse(0, 0, pr * 1.92, pr * 0.45, 0, 0, Math.PI);
+  g.strokeStyle = 'rgba(244, 198, 120, 0.72)';
+  g.lineWidth = 12;
   g.stroke();
   g.beginPath();
-  g.ellipse(0, 0, pr * 1.59, pr * 0.36, 0, 0, Math.PI);
-  g.strokeStyle = 'rgba(77, 226, 209, 0.40)';
-  g.lineWidth = 4.5;
+  g.ellipse(0, 0, pr * 1.68, pr * 0.39, 0, 0, Math.PI);
+  g.strokeStyle = 'rgba(255, 232, 178, 0.85)';
+  g.lineWidth = 9;
   g.stroke();
+  g.beginPath();
+  g.ellipse(0, 0, pr * 1.50, pr * 0.34, 0, 0, Math.PI);
+  g.strokeStyle = 'rgba(77, 226, 209, 0.44)';
+  g.lineWidth = 4;
+  g.stroke();
+
+  // Glittering ringlet ice particles on front arc
+  let s = 19;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 90; i++) {
+    const a = rnd() * Math.PI;
+    const rr = pr * (1.48 + rnd() * 0.48);
+    const rx = Math.cos(a) * rr;
+    const ry = Math.sin(a) * rr * 0.23;
+    g.fillStyle = rnd() < 0.35 ? 'rgba(255,250,220,0.85)' : 'rgba(244,198,120,0.65)';
+    g.fillRect(rx, ry, 2, 1.5);
+  }
   g.restore();
 
   g.fillStyle = '#FFE49E';
@@ -163,27 +169,22 @@ function drawRingedGiant(g, p) {
   g.fillText(`${p.name} · ${p.subtitle}`, px - 95, py - pr - 16);
 }
 
-function drawWorldOrMoon(g, m, selected, drillMult) {
+function drawWorldOrMoon(g, m, selected, drillMult, seed) {
   const mx = m.x;
   const my = m.y;
   const mr = m.radius;
 
   if (selected) {
-    g.strokeStyle = 'rgba(77, 226, 209, 0.48)';
+    g.strokeStyle = 'rgba(77, 226, 209, 0.50)';
     g.lineWidth = 2.2;
     g.beginPath();
     g.arc(mx, my, mr + 22, 0, Math.PI * 2);
     g.stroke();
   }
 
-  const mg = g.createRadialGradient(mx - mr * 0.36, my - mr * 0.24, 3, mx + 5, my + 4, mr * 1.2);
-  mg.addColorStop(0, m.palette[0]);
-  mg.addColorStop(0.48, m.palette[1]);
-  mg.addColorStop(1, m.palette[2]);
-  g.fillStyle = mg;
-  g.beginPath();
-  g.arc(mx, my, mr, 0, Math.PI * 2);
-  g.fill();
+  // Procedural spherical FBM-textured moon/world sprite!
+  const sprite = getPlanetSprite(m.id, mr, m.biome || 'ice', seed);
+  g.drawImage(sprite.canvas, mx - sprite.size * 0.5, my - sprite.size * 0.5);
 
   if (selected) {
     g.strokeStyle = '#4DE2D1';

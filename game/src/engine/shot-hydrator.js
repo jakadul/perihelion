@@ -4,6 +4,7 @@
 
 import { createRoverMission } from '../rover/surface-rover.js';
 import { createEclipseWall } from '../rover/eclipse-wall.js';
+import { createCryoWeather } from '../rover/cryo-weather.js';
 
 export function applyShotState(state, shotName) {
   if (!shotName) return;
@@ -25,6 +26,7 @@ export function applyShotState(state, shotName) {
     state.rover.drillProgress = 0.62;
     state.eclipseWall = createEclipseWall(985, 13.5);
     state.eclipseWall.warnSeconds = 14;
+    state.weather = createCryoWeather(cyrene.biome || 'ice');
     state.mode = 'rover';
     return;
   }
@@ -43,6 +45,10 @@ export function applyShotState(state, shotName) {
   if (shotName === 'voyage') {
     state.day = 36;
     state.fuel = 11;
+    state.survival.oxygenDays = 14;
+    state.survival.hullPct = 86;
+    state.flareSurfed = true;
+    state.abyss.harvested = true;
     state.bankedCodex = 7160;
     state.slingshotFreeDv = 640;
     state.rival.playerWins = 8;

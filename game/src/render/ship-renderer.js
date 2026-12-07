@@ -92,13 +92,28 @@ export function renderRoutesAndPulses(g, state) {
     g.fillText(pillTxt, pillX + 13, pillY + 22);
     g.restore();
   }
+
+  // Unlocked Relay Key beacon link connecting Cyrene IV to Ring-6 Aphelion Gate
+  const gate = state.bodies.find((b) => b.isGate);
+  const sel = state.bodies.find((b) => b.id === state.selectedBodyId && b.landable);
+  if (gate && sel && state.cargo.some((c) => c.name === 'Relay Key')) {
+    g.save();
+    g.strokeStyle = 'rgba(192, 132, 252, 0.52)';
+    g.lineWidth = 2.2;
+    g.setLineDash([5, 6]);
+    g.beginPath();
+    g.moveTo(sel.x + 22, sel.y - sel.radius - 6);
+    g.quadraticCurveTo(1165, 340, gate.x, gate.y + 34);
+    g.stroke();
+    g.restore();
+  }
 }
 
 export function renderShips(g, state) {
   if (state.rival) {
     drawRivalCutter(g, state.rival);
   }
-  drawSolarCutter(g, state.ship);
+  drawSolarCutter(g, state.ship, state.cargo.length);
 
   for (const deb of state.debris) {
     g.save();

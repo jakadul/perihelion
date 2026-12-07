@@ -12,7 +12,7 @@ export function updateVoyageHud(dom, state) {
   dom.voyageTitle.textContent = ledger.stranded ? 'STRANDED IN DEEP SPACE' : 'VOYAGE COMPLETE';
   dom.voyageSub.textContent = ledger.stranded
     ? `DAY ${ledger.day} / ${ledger.maxDays} · OUT OF FUEL · EMERGENCY BEACON LIT`
-    : `DAY ${ledger.day} / ${ledger.maxDays} · HOME SAFE (${ledger.fuelLeft} t FUEL) · ${ledger.clearedCommissions} / ${ledger.totalCommissions} COMMISSIONS CLEARED`;
+    : `DAY ${ledger.day}/${ledger.maxDays} · HOME SAFE (${ledger.fuelLeft} t FUEL · ${ledger.oxygenLeft} d AIR · ${ledger.hullLeft}% HULL) · ${ledger.clearedCommissions}/${ledger.totalCommissions} COMMISSIONS`;
   dom.voyageGrade.textContent = ledger.grade;
 
   dom.vsBanked.textContent = ledger.bankedCodex.toLocaleString('en-US');
@@ -20,7 +20,14 @@ export function updateVoyageHud(dom, state) {
   dom.vsSystems.textContent = `${ledger.chartedSystems} / ${ledger.totalSystems}`;
   dom.vsRival.textContent = `${ledger.rivalPlayerWins} vs ${ledger.rivalWins}`;
 
-  dom.cxTitle.textContent = `SOLAR CODEX MATRIX · ${ledger.codexCount} / ${ledger.codexTotal} RELICS · ${state.atlas.totalWorlds} WORLDS · ${state.refits.length} REFITS`;
+  if (dom.medalsTitle && dom.medalsRow) {
+    dom.medalsTitle.textContent = `${ledger.earnedMedalsCount}/${ledger.totalMedals} MEDALS`;
+    dom.medalsRow.innerHTML = (ledger.medals || [])
+      .map((m) => `<div class="medal-pill"><b>★ ${m.title}</b><span>${m.detail}</span></div>`)
+      .join('');
+  }
+
+  dom.cxTitle.textContent = `SOLAR CODEX MATRIX · ${ledger.codexCount} / ${ledger.codexTotal} RELICS · 112 WORLDS · 24 SITES · 16 REFITS`;
   if (dom.cxGrid.dataset.count !== String(ledger.codexCount)) {
     dom.cxGrid.dataset.count = String(ledger.codexCount);
     dom.cxGrid.innerHTML = '';

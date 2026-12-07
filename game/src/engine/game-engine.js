@@ -6,10 +6,12 @@
 import { computeSailThrust } from '../solar/solar-sail.js';
 import { isPointInUmbra } from '../solar/umbra-shadow.js';
 import { applyGravityWells, planSlingshotRoute } from '../physics/gravity-slingshot.js';
+import { stepSurvivalSystems, computeDeltaVReserve } from '../physics/oxygen-hull.js';
 import { totalCargoMass, addSpecimenToHold, jettisonHeaviestSpecimen } from '../trade/cargo-mass.js';
 import { stepCoronalFlare, evaluateFlareEffect } from '../solar/coronal-flare.js';
 import { createRoverMission, stepRover } from '../rover/surface-rover.js';
 import { createEclipseWall, stepEclipseWall } from '../rover/eclipse-wall.js';
+import { createCryoWeather, stepCryoWeather } from '../rover/cryo-weather.js';
 import { findSystemById, computeJumpQuote } from '../atlas/star-atlas.js';
 import { resolveAbyssChoice } from '../atlas/aphelion-abyss.js';
 import { stepRivalVespid, acceptVespidTrade, refuseVespidTrade } from '../rival/rival-vespid.js';
@@ -233,6 +235,7 @@ export class PerihelionEngine {
         this.state.refitBonuses.roverCapBonus,
       );
       this.state.eclipseWall = createEclipseWall(1020, 13.5);
+      this.state.weather = createCryoWeather(sel.biome || 'ice');
       this.state.mode = 'rover';
       this.audio.playDiscoveryChord();
       this.toast(`Landed on ${sel.name} — drive [A/D] to seam & drill [E] before Eclipse Wall!`);
@@ -441,6 +444,9 @@ export class PerihelionEngine {
       s.ship.inShadow = shadow.inShadow;
 
       const flareEval = evaluateFlareEffect(s.flare, s.sunX, s.sunY, s.ship.x, s.ship.y, s.refitBonuses.flareShield);
+      if (flareEval.inRim) s.flareSurfed = true;
+      stepSurvivalSystems(s, flareEval, dt);
+      s.survival.deltaVMs = computeDeltaVReserve(s.fuel, totalCargoMass(s.cargo), s.refitBonuses.massReduction);
       const sail = computeSailThrust({
         sunX: s.sunX,
         sunY: s.sunY,
@@ -533,6 +539,7 @@ export class PerihelionEngine {
       }
     } else if (s.mode === 'rover' && s.rover && s.eclipseWall) {
       stepEclipseWall(s.eclipseWall, s.rover.roverX, dt);
+      stepCryoWeather(s.weather, dt);
       stepRover(s.rover, this.input.keys, s.eclipseWall, dt, {
         onHop: () => this.audio.playSailShimmer(),
         onExtracted: (r) => this.completeSeamExtraction(r),
@@ -559,7 +566,7 @@ export class PerihelionEngine {
       updateFlightHud(d, s);
     } else if (s.mode === 'rover' && s.rover && s.eclipseWall) {
       const g = d.roverCanvas.getContext('2d');
-      renderRoverScene(g, 1280, 800, s.rover, s.eclipseWall);
+      renderRoverScene(g, 1280, 800, s.rover, s.eclipseWall, s.weather);
       updateRoverHud(d, s);
     } else if (s.mode === 'atlas') {
       const ga = d.atlasCanvas.getContext('2d');

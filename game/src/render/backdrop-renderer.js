@@ -1,54 +1,88 @@
 /**
- * Renders the sunlit deep-indigo space backdrop, golden solar corona rays,
- * deterministic starfield, concentric orbital light rings, The Light Line, and moving Coronal Flare.
+ * Renders the photographic sunlit deep-indigo cosmos with diagonal Milky Way nebula clouds,
+ * diffraction-spiked bright stars, golden solar corona prominences, Light Line, and Coronal Flare.
  */
 
 export function renderSpaceBackdrop(g, width, height, state) {
   const sunX = state.sunX;
   const sunY = state.sunY;
 
+  // Deep luminous space gradient with glowing amber-gold solar limb on far left
   const bg = g.createRadialGradient(sunX, sunY, 48, 280, sunY, 1260);
-  bg.addColorStop(0, '#FFF6CA');
-  bg.addColorStop(0.10, '#E37E30');
-  bg.addColorStop(0.22, '#391D39');
-  bg.addColorStop(0.48, '#0E1736');
-  bg.addColorStop(1, '#040712');
+  bg.addColorStop(0, '#FFF9D6');
+  bg.addColorStop(0.09, '#EB8A34');
+  bg.addColorStop(0.20, '#3C1E3C');
+  bg.addColorStop(0.46, '#0E1736');
+  bg.addColorStop(1, '#030610');
   g.fillStyle = bg;
   g.fillRect(0, 0, width, height);
 
-  // Subtle photonic sunlight beams radiating from left star
+  // Diagonal Milky Way volumetric nebula clouds across deep space
+  g.save();
+  const neb1 = g.createRadialGradient(540, 220, 30, 560, 260, 420);
+  neb1.addColorStop(0, 'rgba(62, 134, 184, 0.16)');
+  neb1.addColorStop(0.55, 'rgba(72, 46, 128, 0.08)');
+  neb1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  g.fillStyle = neb1;
+  g.fillRect(0, 0, width, height);
+
+  const neb2 = g.createRadialGradient(990, 540, 20, 960, 510, 360);
+  neb2.addColorStop(0, 'rgba(77, 226, 209, 0.12)');
+  neb2.addColorStop(0.5, 'rgba(139, 92, 246, 0.08)');
+  neb2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  g.fillStyle = neb2;
+  g.fillRect(0, 0, width, height);
+  g.restore();
+
+  // Delicate golden photonic sunlight rays
   g.save();
   for (let i = -5; i <= 5; i++) {
     g.beginPath();
     g.moveTo(sunX + 35, sunY);
     g.lineTo(width, sunY + i * 112);
-    g.strokeStyle = 'rgba(255, 222, 142, 0.045)';
-    g.lineWidth = 26;
+    g.strokeStyle = 'rgba(255, 224, 148, 0.048)';
+    g.lineWidth = 28;
     g.stroke();
   }
   g.restore();
 
-  // Crisp deterministic starfield
+  // Multi-depth starfield with 4-point diffraction spikes on hero stars
   for (const st of state.stars) {
-    g.fillStyle = st.warm ? 'rgba(255,232,172,0.85)' : 'rgba(210,230,255,0.72)';
+    g.fillStyle = st.warm ? 'rgba(255,235,178,0.88)' : 'rgba(214,234,255,0.78)';
     g.beginPath();
     g.arc(st.x, st.y, st.r, 0, Math.PI * 2);
     g.fill();
+    if (st.spike) {
+      g.strokeStyle = st.warm ? 'rgba(255,235,178,0.45)' : 'rgba(180,225,255,0.42)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(st.x - 6, st.y);
+      g.lineTo(st.x + 6, st.y);
+      g.moveTo(st.x, st.y - 6);
+      g.lineTo(st.x, st.y + 6);
+      g.stroke();
+    }
   }
 
-  // Coronal Flare Wave sweeping outward from the star
+  // Coronal Flare Wave sweeping outward from star with bright plasma rim glow
   if (state.flare && state.flare.active) {
     g.save();
     g.beginPath();
     g.arc(sunX, sunY, state.flare.radius, -0.75, 0.75);
-    g.strokeStyle = 'rgba(255, 134, 68, 0.68)';
-    g.lineWidth = 5;
+    g.strokeStyle = 'rgba(255, 140, 66, 0.25)';
+    g.lineWidth = 18;
+    g.stroke();
+
+    g.beginPath();
+    g.arc(sunX, sunY, state.flare.radius, -0.75, 0.75);
+    g.strokeStyle = 'rgba(255, 164, 88, 0.80)';
+    g.lineWidth = 4;
     g.stroke();
 
     g.beginPath();
     g.arc(sunX, sunY, state.flare.radius + 9, -0.75, 0.75);
-    g.strokeStyle = 'rgba(255, 228, 160, 0.35)';
-    g.lineWidth = 2;
+    g.strokeStyle = 'rgba(255, 232, 168, 0.42)';
+    g.lineWidth = 1.8;
     g.setLineDash([6, 6]);
     g.stroke();
     g.setLineDash([]);
@@ -64,7 +98,7 @@ export function renderSpaceBackdrop(g, width, height, state) {
   [575, 860, 1130].forEach((R, idx) => {
     g.beginPath();
     g.arc(sunX, sunY, R, -0.78, 0.78);
-    g.strokeStyle = idx === 0 ? 'rgba(244,185,66,0.72)' : 'rgba(130,170,255,0.14)';
+    g.strokeStyle = idx === 0 ? 'rgba(244,185,66,0.75)' : 'rgba(130,170,255,0.16)';
     g.lineWidth = idx === 0 ? 2.5 : 1.1;
     if (idx === 0) g.setLineDash([10, 7]);
     else g.setLineDash([]);
@@ -77,7 +111,7 @@ export function renderSpaceBackdrop(g, width, height, state) {
   g.fillText('THE LIGHT LINE · PAST R4', 330, 118);
 }
 
-export function generateStarfield(seed = 42, count = 320, width = 1280, height = 655, offsetY = 48) {
+export function generateStarfield(seed = 42, count = 380, width = 1280, height = 655, offsetY = 48) {
   let s = seed;
   const rnd = () => {
     s = (s * 16807) % 2147483647;
@@ -85,11 +119,13 @@ export function generateStarfield(seed = 42, count = 320, width = 1280, height =
   };
   const stars = [];
   for (let i = 0; i < count; i++) {
+    const r = rnd() < 0.08 ? 2.3 : rnd() < 0.25 ? 1.5 : 0.95;
     stars.push({
       x: rnd() * width,
       y: offsetY + rnd() * height,
-      r: rnd() < 0.14 ? 2.15 : 1.05,
-      warm: rnd() < 0.25,
+      r,
+      warm: rnd() < 0.26,
+      spike: r >= 2.2,
     });
   }
   return stars;

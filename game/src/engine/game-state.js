@@ -13,6 +13,9 @@ import { buildSystemBodies } from '../world/system-builder.js';
 import { createCommissions } from '../trade/commissions.js';
 import { generateStarfield } from '../render/backdrop-renderer.js';
 import { applyShotState } from './shot-hydrator.js';
+import { createSurvivalState } from '../physics/oxygen-hull.js';
+import { createCryoWeather } from '../rover/cryo-weather.js';
+import { SITE_KINDS } from '../data/site-kinds.js';
 
 export function createInitialState(seed = 1, expedition = 4) {
   const atlas = generateStarAtlas(seed);
@@ -53,7 +56,11 @@ export function createInitialState(seed = 1, expedition = 4) {
     time: 0,
     day: 18,
     maxDays: 40,
-    oxygenDays: 42,
+    oxygenDays: 31,
+    survival: createSurvivalState(),
+    siteKinds: SITE_KINDS,
+    weather: createCryoWeather('ice'),
+    flareSurfed: false,
     fuel: 28,
     maxFuel: 60,
     holdCapacity: 8,
